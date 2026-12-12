@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عامر كريم · التكامل بالتجزئة</title>
+<meta name="description" content="التكامل بالتجزئة لأربعة حاصلات قياسية: u وdv وdu وv، والحدين في القانون، وتحقق عددي من قيمة التكامل المحدود.">
+<meta name="author" content="Amer Karim">
+<style>
+  :root { --ink:#4b3d57; --dim:#8d7f99; --pink:#c2648f; --lilac:#9b7ad0; --line:rgba(196,160,205,.32); --glass:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); line-height:1.75;
+    font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(760px 520px at 88% -8%, #fbe0ee 0%, rgba(251,224,238,0) 62%),
+      radial-gradient(680px 520px at 6% 12%, #e6dcfb 0%, rgba(230,220,251,0) 60%),
+      radial-gradient(900px 700px at 50% 108%, #e3f0fd 0%, rgba(227,240,253,0) 65%),
+      linear-gradient(180deg, #fffafd 0%, #f8f3fe 52%, #f4f8ff 100%);
+    background-attachment:fixed;
+  }
+  header { max-width:860px; margin:0 auto; padding:44px 20px 6px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:600; }
+  h1 span { color:var(--pink); }
+  .sub { margin:0 auto; max-width:660px; color:var(--dim); font-size:14.5px; }
+  main { max-width:860px; margin:0 auto; padding:8px 20px 40px; }
+  .card {
+    background:var(--glass); border:1px solid rgba(255,255,255,.9); border-radius:22px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 12px 34px rgba(150,116,176,.13);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  }
+  .card h2 { margin:0 0 2px; font-size:18px; font-weight:600; }
+  .card p.hint { margin:0 0 14px; color:var(--dim); font-size:13.5px; }
+  input[type=number], select {
+    font-family:inherit; font-size:15px; color:var(--ink); background:rgba(255,255,255,.8);
+    border:1px solid var(--line); border-radius:14px; padding:10px 13px; width:120px;
+  }
+  select { width:170px; }
+  input[type=number]:focus, select:focus { outline:2px solid rgba(194,100,143,.35); outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .ltr { direction:ltr; unicode-bidi:isolate; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .out { display:grid; gap:10px; grid-template-columns:1fr; margin-top:14px; }
+  @media (min-width:640px) { .out { grid-template-columns:1fr 1fr; } }
+  .cell { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .cell .k { color:var(--dim); font-size:12.5px; }
+  .cell .v { font-size:17px; color:#5d4b6b; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .cell .v b { color:var(--pink); font-weight:600; }
+  .cell .v.ar { direction:rtl; text-align:right; font-family:inherit; font-size:16px; }
+  .msg { min-height:20px; font-size:13.5px; margin-top:10px; }
+  .msg.bad { color:#c2517a; }
+  .msg.good { color:#6f8f76; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px; }
+  th, td { border-bottom:1px solid rgba(196,160,205,.22); padding:8px 6px; text-align:right; }
+  th { color:var(--dim); font-weight:600; font-size:12.5px; }
+  td.num { direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, monospace; }
+  footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--dim); font-size:12.5px; text-align:center; }
+  @media (max-width:520px) { h1 { font-size:21px; } .card { padding:16px; border-radius:18px; } input[type=number], select { width:110px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>عامر كريم <span>· التكامل بالتجزئة</span></h1>
+  <p class="sub">القانون <span class="ltr">∫ u dv = u v − ∫ v du</span>. الصفحة بتوريك اختيار u وdv، والحد الأول، والتكامل التاني، وبتتأكد من الناتج بحساب عددي.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>١. اختيار u و dv</h2>
+    <p class="hint">اختار الحاصل، والصفحة بتعرض كل جزء في القانون.</p>
+    <div class="row">
+      <span class="field"><label for="pair">الحاصل</label><select id="pair"></select></span>
+      <span class="field"><label for="a">الحد الأدنى a</label><input type="number" id="a" value="0" step="0.5"></span>
+      <span class="field"><label for="b">الحد الأعلى b</label><input type="number" id="b" value="2" step="0.5"></span>
+    </div>
+    <div class="out">
+      <div class="cell"><div class="k">u</div><div class="v" id="uOut">-</div></div>
+      <div class="cell"><div class="k">dv</div><div class="v" id="dvOut">-</div></div>
+      <div class="cell"><div class="k">du</div><div class="v" id="duOut">-</div></div>
+      <div class="cell"><div class="k">v</div><div class="v" id="vOut">-</div></div>
+    </div>
+    <div class="msg" id="note"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢. حدّا القانون</h2>
+    <p class="hint">الحد الأول <span class="ltr">[u v]</span> بين الحدين، ناقص التكامل التاني، بيدي قيمة التكامل.</p>
+    <div class="out">
+      <div class="cell"><div class="k">الحد الأول [u v]</div><div class="v" id="boundaryOut">-</div></div>
+      <div class="cell"><div class="k">التكامل التاني ∫ v du</div><div class="v" id="secondOut">-</div></div>
+      <div class="cell"><div class="k">قيمة التكامل</div><div class="v" id="exactOut">-</div></div>
+      <div class="cell"><div class="k">الحساب العددي</div><div class="v" id="numericOut">-</div></div>
+    </div>
+    <div class="msg" id="note2"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣. الأزواج الأربعة</h2>
+    <p class="hint">نفس القانون على كل حاصل، من الحد الأدنى للحد الأعلى اللي فوق.</p>
+    <table>
+      <thead><tr><th>الحاصل</th><th>u</th><th>dv</th><th>الناتج</th></tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="msg" id="note3"></div>
+  </section>
+</main>
+
+<footer>
+  كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
+</footer>
+
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  var pair = document.getElementById('pair'), a = document.getElementById('a'), b = document.getElementById('b');
+  var uOut = document.getElementById('uOut'), dvOut = document.getElementById('dvOut');
+  var duOut = document.getElementById('duOut'), vOut = document.getElementById('vOut');
+  var note = document.getElementById('note');
+  var boundaryOut = document.getElementById('boundaryOut'), secondOut = document.getElementById('secondOut');
+  var exactOut = document.getElementById('exactOut'), numericOut = document.getElementById('numericOut');
+  var note2 = document.getElementById('note2');
+  var tableBody = document.getElementById('tableBody'), note3 = document.getElementById('note3');
+
+  function fmt(v) {
+    if (Object.is(v, -0)) v = 0;
+    if (v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-4)) return v.toExponential(4);
+    return String(Number(v.toPrecision(6)));
+  }
+
+  function update() {
+    var lo = Number(a.value), hi = Number(b.value);
+    var d, t;
+    try {
+      d = ByParts.definite(pair.value, lo, hi);
+      t = ByParts.terms(pair.value, lo, hi);
+    } catch (err) {
+      [uOut, dvOut, duOut, vOut, boundaryOut, secondOut, exactOut, numericOut].forEach(function (el) { el.textContent = '-'; });
+      note.textContent = err.message;
+      note.className = 'msg bad';
+      note2.textContent = '';
+      tableBody.textContent = '';
+      return;
+    }
+    uOut.textContent = d.u;
+    dvOut.textContent = d.dv;
+    duOut.textContent = d.du;
+    vOut.textContent = d.v;
+    note.textContent = 'القانون على ' + d.label + ' بيدي الناتج ' + d.antiText + ' قبل التعويض بالحدين.';
+    note.className = 'msg good';
+    boundaryOut.innerHTML = '<b>' + fmt(t.boundary) + '</b>';
+    secondOut.innerHTML = '<b>' + fmt(t.second) + '</b>';
+    exactOut.innerHTML = '<b>' + fmt(d.exact) + '</b>';
+    numericOut.innerHTML = '<b>' + fmt(d.numeric) + '</b>';
+    note2.textContent = 'الحد الأول ناقص التكامل التاني بيدي ' + fmt(d.exact) + '، والحساب العددي بيدي ' + fmt(d.numeric) + '، والفرق ' + fmt(d.gap) + '.';
+    note2.className = 'msg good';
+    fillTable(lo, hi);
+  }
+
+  function fillTable(lo, hi) {
+    tableBody.textContent = '';
+    var ok = 0;
+    ByParts.pairs.forEach(function (item) {
+      var tr = document.createElement('tr');
+      var c1 = document.createElement('td'); c1.textContent = item.label;
+      var c2 = document.createElement('td'); c2.textContent = item.u;
+      var c3 = document.createElement('td'); c3.textContent = item.dv;
+      var c4 = document.createElement('td'); c4.className = 'num';
+      try {
+        var d = ByParts.definite(item.key, lo, hi);
+        c4.textContent = fmt(d.exact);
+        if (d.gap < 1e-8) ok += 1;
+      } catch (err) {
+        c4.textContent = '—';
+      }
+      tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4);
+      tableBody.appendChild(tr);
+    });
+    note3.textContent = ok + ' من ' + ByParts.pairs.length + ' أزواج اتفق فيهم الناتج الدقيق مع الحساب العددي على المدى ده.';
+    note3.className = ok === ByParts.pairs.length ? 'msg good' : 'msg bad';
+  }
+
+  function fillPairs() {
+    ByParts.pairs.forEach(function (item) {
+      var option = document.createElement('option');
+      option.value = item.key;
+      option.textContent = item.label;
+      pair.appendChild(option);
+    });
+    pair.value = 'xexp';
+  }
+
+  pair.addEventListener('change', update);
+  a.addEventListener('input', update);
+  b.addEventListener('input', update);
+
+  fillPairs();
+  update();
+})();
+</script>
+</body>
+</html>
