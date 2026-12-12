@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-integration-by-parts",
+  "version": "1.0.0",
+  "description": "Integration by parts for four standard products: the u, dv, du and v of the formula, the two terms, and a numerical check of the definite integral - an Arabic maths study tool by Amer Karim",
+  "main": "lib.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["maths", "calculus", "integration by parts", "definite integral", "arabic", "thanawiya"],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
